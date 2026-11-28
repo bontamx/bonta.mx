@@ -11,6 +11,8 @@
              "Por encargo" con entrega programada desde la fecha mínima que manda el Panel.
          (3) Transferencia: avisa cuánto tiempo hay para pagar antes de que el pedido expire.
          (4) Teléfono: al escribir los 10 dígitos avisa si ya eres cliente («¡Qué gusto verte de nuevo!»). No muestra ningún dato tuyo.
+         (5) PIN opcional: el cliente que ya tiene PIN lo escribe y se cargan sus datos (nombre, apellido, C.P., dirección), que puede cambiar;
+             el cliente nuevo puede crear un PIN de 4 números al pagar. Sin PIN todo funciona como antes.
          Si el Panel no manda encargos, funciona como antes. chat.js no cambia.
  PASOS: Súbelo DESPUÉS de instalar Code.gs, Existencias.gs y VentasWeb.gs (versión nueva) en el Panel.
         GitHub > index.html > lápiz > Ctrl+A > pega esto > Commit changes. Espera 1-2 min y recarga con Ctrl+F5.
@@ -234,6 +236,11 @@ footer strong{font-family:var(--serif);color:var(--olive-dark)}
 .form textarea:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px color-mix(in srgb,var(--olive) 18%,transparent)}
 .form textarea.bad{border-color:var(--danger)}
 .form .opc{font-weight:400;color:var(--muted)}
+.form .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.form .dos{grid-template-columns:1fr}}
+.form .pinbox{background:var(--soft,#f6f3ea);border-radius:10px;padding:10px;margin:0 0 10px}.form .pinbox p{margin:0 0 8px;font-size:.85rem;color:var(--muted)}.form .pinbox small{display:block;min-height:1em;margin-top:6px}.form .pinbox .dos{align-items:end}
+.form .otra{border-top:1px dashed var(--line);padding-top:10px}.form .otra p{margin:0 0 8px;font-size:.85rem;color:var(--muted)}
+.form .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nota{font-size:.82rem;color:var(--muted);margin:0}
 .legal details{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.7);margin-bottom:10px;overflow:hidden}
 .legal summary{cursor:pointer;padding:14px 16px;font-family:var(--serif);font-weight:600;color:var(--olive-dark);font-size:1.05rem}
@@ -363,13 +370,23 @@ footer strong{font-family:var(--serif);color:var(--olive-dark)}
       <div id="alerta"></div>
       <div id="lines"></div>
       <div class="form">
-        <label>Tu nombre<input id="nombre" type="text" autocomplete="name" maxlength="80" placeholder="Nombre y apellido"></label>
+        <div class="dos">
+          <label>Nombre(s)<input id="nombre" type="text" autocomplete="given-name" maxlength="60" placeholder="Nombre"></label>
+          <label>Apellido(s)<input id="apellido" type="text" autocomplete="family-name" maxlength="60" placeholder="Apellido"></label>
+        </div>
         <label>Código postal<input id="cp" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Ej. 04000"></label>
         <div id="entregaWrap" class="form-sub" hidden>
           <h5>Datos de entrega</h5>
           <label>Teléfono<input id="tel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10 dígitos"></label>
           <small id="telNota" aria-live="polite" style="display:block;margin:-6px 0 8px;color:#4a5a2e;min-height:1em"></small>
-          <label>Quién recibe<input id="recibe" type="text" maxlength="80" placeholder="Nombre de quien recibe"></label>
+          <div id="pinLogin" class="pinbox" hidden>
+            <p>Ya tienes cuenta Bonta. Escribe tu PIN de 4 dígitos para cargar tus datos <span class="opc">(o sigue capturándolos a mano)</span>.</p>
+            <div class="dos">
+              <label><span class="sr">Tu PIN</span><input id="pinEntrar" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN de 4 dígitos" aria-label="Tu PIN"></label>
+              <button class="btn ghost" type="button" id="pinBtn">Cargar mis datos</button>
+            </div>
+            <small id="pinMsg" role="status" aria-live="polite"></small>
+          </div>
           <label>Dirección completa<textarea id="dir" rows="2" maxlength="200" placeholder="Calle, número, colonia, alcaldía y referencias"></textarea></label>
           <fieldset class="horario">
             <legend>Horario de entrega</legend>
@@ -378,6 +395,18 @@ footer strong{font-family:var(--serif);color:var(--olive-dark)}
             <div id="progWrap" hidden><input id="fecha" type="date"><select id="hora" aria-label="Hora de entrega"></select></div>
             <small>Entregas de lunes a sábado, de 10:00 a 22:00 h. «Lo antes posible» está disponible de 9:00 a 21:00 h.</small>
           </fieldset>
+          <div id="pinNuevoWrap" class="pinbox" hidden>
+            <p>¿Quieres cargar tus datos más rápido la próxima vez? Crea un PIN de 4 números <span class="opc">(opcional)</span>. Se activa cuando confirmemos tu primer pedido.</p>
+            <label><span class="sr">Crea tu PIN</span><input id="pinNuevo" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN de 4 números (opcional)" aria-label="Crea tu PIN de 4 números"></label>
+            <small id="pinNuevoMsg" role="status" aria-live="polite"></small>
+          </div>
+          <div class="otra">
+            <p>¿Recibe otra persona? Anota su nombre y su WhatsApp para avisarle cuando estemos allá <span class="opc">(opcional)</span>.</p>
+            <div class="dos">
+              <label><span class="sr">Nombre de quien recibe</span><input id="recibe" type="text" maxlength="80" placeholder="Nombre de quien recibe" aria-label="Nombre de quien recibe"></label>
+              <label><span class="sr">WhatsApp de quien recibe</span><input id="recibeTel" type="tel" inputmode="numeric" maxlength="14" placeholder="WhatsApp (10 dígitos)" aria-label="WhatsApp de quien recibe"></label>
+            </div>
+          </div>
         </div>
       </div>
       <div class="ship idle" id="ship" aria-live="polite"></div>
@@ -447,6 +476,7 @@ function modoPrueba(fn) {
   if (fn === 'getAppData') return Promise.resolve(JSON.parse(JSON.stringify(DEMO)));
   if (fn === 'verificarPago') return Promise.resolve({ ok: true, estatus: 'Pagado', waUrl: 'https://wa.me/5215500000000?text=demo' });
   if (fn === 'consultarCliente') return Promise.resolve({ ok: true, existe: null });
+  if (fn === 'entrarCliente') return Promise.resolve({ ok: true, valido: false, error: 'Modo de prueba.' });
   return Promise.resolve({ ok: false, error: 'Modo de prueba: aquí no se guardan pedidos.' });
 }
 
@@ -463,6 +493,7 @@ const api = {
     if (!WEB_APP_URL) return modoPrueba(fn);
     if (fn === 'getAppData') return fetch(WEB_APP_URL + '?action=data').then(r => r.json());
     const POST = { crearPedido: ['pedido', 'pedido'], enviarContacto: ['contacto', 'contacto'], verificarPago: ['verificar', 'folio'], consultarCliente: ['cliente', 'telefono'] };
+    if (fn === 'entrarCliente') return fetch(WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'entrar', telefono: args[0], pin: args[1] }) }).then(r => r.json());
     if (fn === 'verificarPago') return fetch(WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'verificar', folio: args[0], token: args[1] }) }).then(r => r.json());
     if (POST[fn]) {
       // text/plain evita el preflight CORS que Apps Script no responde
@@ -702,15 +733,16 @@ function llenarHoras() {
 }
 function datosEntrega() {
   const prog = $('#modoProg').checked;
-  return { recibe: $('#recibe').value.trim(), direccion: $('#dir').value.trim(), telefono: $('#tel').value.replace(/\D/g, ''),
+  return { recibe: $('#recibe').value.trim(), recibeTel: $('#recibeTel').value.replace(/\D/g, ''), direccion: $('#dir').value.trim(), telefono: $('#tel').value.replace(/\D/g, ''),
     entregaModo: prog ? 'programada' : 'ahora', entregaFecha: prog ? $('#fecha').value : '', entregaHora: prog ? $('#hora').value : '' };
 }
 // Devuelve el primer problema (texto) o '' si todo está bien.
 function errorEntrega() {
   const e = datosEntrega(), a = ahoraMX();
   if (e.telefono.length !== 10) return 'Escribe tu teléfono de 10 dígitos.';
-  if (e.recibe.length < 2) return 'Escribe quién recibe el pedido.';
   if (e.direccion.length < 3) return 'Escribe tu dirección (calle, colonia y referencias; "s/n" es válido).';
+  if (e.recibeTel && e.recibeTel.length !== 10) return 'El WhatsApp de quien recibe debe tener 10 dígitos (o déjalo vacío).';
+  const ep = errorPinNuevo(); if (ep) return ep;
   if (hayEncargo()) {
     const enc = esEncargo(), d = enc.desde.split('-').reverse().join('/');
     if (e.entregaModo !== 'programada' || !e.entregaFecha) return 'Tu pedido incluye productos por encargo: elige una fecha de entrega a partir del ' + d + '.';
@@ -763,7 +795,7 @@ function renderResumen() {
   }
   const errE = conEntrega ? errorEntrega() : '';
   $('#entregaMsg').hidden = !errE; $('#entregaMsg').textContent = errE;
-  const base = t.ls.length && $('#nombre').value.trim().length >= 2 && cp.length === 5 && !errE && !state.enviando;
+  const base = t.ls.length && $('#nombre').value.trim().length >= 2 && $('#apellido').value.trim().length >= 2 && cp.length === 5 && !errE && !state.enviando;
   $('#finish').disabled = !base;
   $('#finishT').hidden = !(conEntrega && a.transferencia); $('#finishT').disabled = !base;
   $('#finish .wa').style.display = paga ? 'none' : '';
@@ -782,7 +814,8 @@ async function finalizar(metodo = 'tarjeta') {
   let redirigiendo = false;
   try {
     const r = await api.call('crearPedido', {
-      nombre: $('#nombre').value.trim(), cp: $('#cp').value.replace(/\D/g, ''), metodo, ...(conEntrega ? datosEntrega() : {}),
+      nombre: $('#nombre').value.trim(), apellido: $('#apellido').value.trim(), cp: $('#cp').value.replace(/\D/g, ''), metodo, ...(conEntrega ? datosEntrega() : {}),
+      ...(conEntrega ? datosPin() : {}),
       items: t.ls.map(l => ({ id: l.p.id, cant: l.q })), totalEsperado: total,
       retorno: location.protocol === 'https:' ? location.origin + location.pathname : ''
     });
@@ -927,7 +960,7 @@ $('#mMas').onclick = () => { state.modalQty = Math.min(99, state.modalQty + 1); 
 $('#mAdd').onclick = () => { const p = state.byId[state.modalId]; if (!p) return; const ok = agregar(p.id, state.modalQty); cerrarCapa($('#modal')); if (ok) toast(`Agregado: ${state.modalQty} × ${p.nombre}`); };
 $('#finish').onclick = () => finalizar('tarjeta');
 $('#finishT').onclick = () => finalizar('transferencia');
-['#recibe', '#dir', '#fecha', '#hora', '#modoAhora', '#modoProg'].forEach(id => $(id).addEventListener('input', renderResumen));
+['#recibe', '#recibeTel', '#dir', '#fecha', '#hora', '#modoAhora', '#modoProg'].forEach(id => $(id).addEventListener('input', renderResumen));
 $('#btnNosotros').onclick = abrirNosotros;
 $('#btnContacto').onclick = abrirContacto;
 $('#btnLegales').onclick = abrirLegales;
@@ -935,30 +968,81 @@ $('#kEnviar').onclick = enviarContacto;
 $('#dCerrar').onclick = () => cerrarCapa($('#doneLayer'));
 $('#cp').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); guardarCliente(); renderResumen(); });
 $('#nombre').addEventListener('input', () => { guardarCliente(); renderResumen(); });
+$('#apellido').addEventListener('input', () => { guardarCliente(); renderResumen(); });
 $('#tel').addEventListener('input', () => { guardarCliente(); renderResumen(); revisarTelefono(); });
-/* ¿Ya es cliente? Solo se muestra un saludo; si no se puede consultar, no se muestra nada. */
+/* ¿Ya es cliente? Solo se muestra un saludo (sí/no). Los datos solo se cargan con el PIN del cliente. */
 let telTimer = null, telUltimo = '';
+const sesionPin = { token: '', tel: '' };       // sesión corta de quien entró con su PIN (solo en memoria)
+const PIN_FACILES = ['0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888', '9999', '1234', '4321'];
+function pinPanel() {
+  const t = $('#tel').value.replace(/\D/g, '').slice(-10);
+  if (sesionPin.token && sesionPin.tel !== t) { sesionPin.token = ''; sesionPin.tel = ''; }       // cambió el teléfono: se pierde la sesión
+  const conPin = telUltimo === t && state.tienePin === true, ok = t.length === 10;
+  $('#pinLogin').hidden = !(ok && conPin && !sesionPin.token);
+  $('#pinNuevoWrap').hidden = !(ok && telUltimo === t && !conPin && !sesionPin.token && (state.existe === true || state.existe === false));
+}
 function revisarTelefono() {
   const nota = $('#telNota'); if (!nota) return;
   const t = $('#tel').value.replace(/\D/g, '').slice(-10);
   clearTimeout(telTimer);
-  if (t.length !== 10) { nota.textContent = ''; telUltimo = ''; return; }
-  if (t === telUltimo) return;
+  if (t.length !== 10) { nota.textContent = ''; telUltimo = ''; state.tienePin = false; $('#pinMsg').textContent = ''; pinPanel(); return; }
+  if (t === telUltimo) { pinPanel(); return; }
   telTimer = setTimeout(async () => {
     try {
       const r = await api.call('consultarCliente', t);
       if ($('#tel').value.replace(/\D/g, '').slice(-10) !== t) return;   // ya cambió el número
-      telUltimo = t;
-      nota.textContent = r && r.ok && r.existe === true ? '¡Qué gusto verte de nuevo! 💛' : (r && r.ok && r.existe === false ? 'Tu primer pedido con Bonta: ¡bienvenido!' : '');
-    } catch (e) { nota.textContent = ''; }
+      telUltimo = t; state.tienePin = !!(r && r.ok && r.tienePin === true); state.existe = r && r.ok ? r.existe : null;
+      if (!sesionPin.token) nota.textContent = r && r.ok && r.existe === true ? '¡Qué gusto verte de nuevo! 💛' : (r && r.ok && r.existe === false ? 'Tu primer pedido con Bonta: ¡bienvenido!' : '');
+    } catch (e) { nota.textContent = ''; telUltimo = ''; }
+    pinPanel();
   }, 600);
 }
-function guardarCliente() { store.set('bonta_cliente_v1', { nombre: $('#nombre').value, cp: $('#cp').value, tel: $('#tel').value }); }
+async function entrarConPin() {
+  const t = $('#tel').value.replace(/\D/g, '').slice(-10), pin = $('#pinEntrar').value.replace(/\D/g, ''), msg = $('#pinMsg');
+  if (pin.length !== 4) { msg.textContent = 'Escribe los 4 números de tu PIN.'; return; }
+  $('#pinBtn').disabled = true; msg.textContent = 'Revisando…';
+  try {
+    const r = await api.call('entrarCliente', t, pin);
+    if (r && r.ok && r.valido && r.cliente) {
+      const c = r.cliente;
+      $('#nombre').value = c.nombre || ''; $('#apellido').value = c.apellido || ''; if (c.cp) $('#cp').value = String(c.cp).replace(/\D/g, '').slice(0, 5); $('#dir').value = c.direccion || '';
+      sesionPin.token = r.sesion || ''; sesionPin.tel = t; $('#pinEntrar').value = ''; msg.textContent = '';
+      $('#telNota').innerHTML = 'Hola, ' + esc(c.nombre) + ' 💛 Cargamos tus datos: revísalos y cámbialos si hace falta. <a href="#" id="noSoyYo">No soy yo</a>';
+      const a = $('#noSoyYo'); if (a) a.onclick = ev => { ev.preventDefault(); salirPin(); };
+      guardarCliente(); renderResumen(); pinPanel();
+    } else { msg.textContent = (r && r.error) || 'No pudimos revisar tu PIN.'; $('#pinEntrar').value = ''; }
+  } catch (e) { msg.textContent = 'Sin conexión. Intenta de nuevo.'; }
+  $('#pinBtn').disabled = false;
+}
+function salirPin() {
+  sesionPin.token = ''; sesionPin.tel = '';
+  ['#nombre', '#apellido', '#dir'].forEach(id => { $(id).value = ''; });
+  $('#telNota').textContent = ''; telUltimo = ''; guardarCliente(); renderResumen(); revisarTelefono();
+}
+// Datos de PIN que viajan con el pedido (solo con entrega): sesión de quien entró con PIN, o el PIN nuevo si lo quiso crear.
+function datosPin() {
+  const t = $('#tel').value.replace(/\D/g, '').slice(-10);
+  if (sesionPin.token && sesionPin.tel === t) return { sesion: sesionPin.token };
+  const n = $('#pinNuevo').value.replace(/\D/g, '');
+  return n.length === 4 && !$('#pinNuevoWrap').hidden ? { pinNuevo: n } : {};
+}
+function errorPinNuevo() {
+  const n = $('#pinNuevo').value.replace(/\D/g, '');
+  if ($('#pinNuevoWrap').hidden || !n) return '';
+  if (n.length !== 4) return 'Tu PIN debe tener 4 números (o déjalo vacío).';
+  if (PIN_FACILES.indexOf(n) !== -1) return 'Elige un PIN menos obvio (no 1234 ni números repetidos).';
+  return '';
+}
+$('#pinBtn').onclick = entrarConPin;
+$('#pinEntrar').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); entrarConPin(); } });
+$('#pinEntrar').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('#pinNuevo').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); $('#pinNuevoMsg').textContent = errorPinNuevo(); renderResumen(); });
+function guardarCliente() { store.set('bonta_cliente_v1', { nombre: $('#nombre').value, apellido: $('#apellido').value, cp: $('#cp').value, tel: $('#tel').value }); }
 
 /* ---------- Inicio ---------- */
 (function iniciar() {
   const c = store.get('bonta_carrito_v1'); if (c && typeof c === 'object') state.cart = c;
-  const cli = store.get('bonta_cliente_v1'); if (cli) { $('#nombre').value = cli.nombre || ''; $('#cp').value = String(cli.cp || '').replace(/\D/g, '').slice(0, 5); $('#tel').value = cli.tel || ''; }
+  const cli = store.get('bonta_cliente_v1'); if (cli) { $('#nombre').value = cli.nombre || ''; $('#apellido').value = cli.apellido || ''; $('#cp').value = String(cli.cp || '').replace(/\D/g, '').slice(0, 5); $('#tel').value = cli.tel || ''; }
   cargar().then(revisarRegresoPago);
 })();
 </script>
@@ -1059,7 +1143,7 @@ function guardarCliente() { store.set('bonta_cliente_v1', { nombre: $('#nombre')
     '<section class="x-sec x-alt" id="como-pedir"><h2>Cómo pedir y pagar</h2><p class="x-sub">Todo desde esta página, en cinco pasos.</p><div class="x-pasos">' +
     '<div class="x-box"><span class="x-num">1</span><h3>Arma tu pedido</h3><p>Toca + en las pastas y salsas que quieras. Los combos y el envío gratis se calculan solos.</p></div>' +
     '<div class="x-box"><span class="x-num">2</span><h3>Abre tu carrito</h3><p>Escribe tu nombre y tu código postal: al instante te decimos si llegamos y cuánto cuesta el envío.</p></div>' +
-    '<div class="x-box"><span class="x-num">3</span><h3>Datos de entrega</h3><p>Teléfono, quién recibe, dirección y horario: lo antes posible o programado, de lunes a sábado.</p></div>' +
+    '<div class="x-box"><span class="x-num">3</span><h3>Datos de entrega</h3><p>Teléfono, dirección y horario: lo antes posible o programado, de lunes a sábado. Si recibe otra persona, puedes anotarla al final.</p></div>' +
     '<div class="x-box"><span class="x-num">4</span><h3>Paga</h3><p>Con tarjeta, de forma segura con Clip, o por transferencia. Tu pedido tiene un tiempo límite para pagarse; si no, se libera.</p></div>' +
     '<div class="x-box"><span class="x-num">5</span><h3>Confirma por WhatsApp</h3><p>Al terminar, un toque nos manda tu resumen y tus datos de entrega. Si pagas por transferencia, ahí adjuntas tu comprobante.</p></div></div>' +
     '<p class="x-sub" style="margin-top:16px">Si tu código postal está fuera de nuestra zona, el pedido mínimo es de 2 pastas y el envío tiene un costo adicional: lo mandamos a WhatsApp para cotizarlo.</p></section>' +
