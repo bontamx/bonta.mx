@@ -1001,7 +1001,7 @@ function revisarTelefono() {
       if (!sesionPin.token) nota.textContent = r && r.ok && r.existe === true ? '¡Qué gusto verte de nuevo! 💛' : (r && r.ok && r.existe === false ? 'Tu primer pedido con Bonta: ¡bienvenido!' : '');
     } catch (e) { nota.textContent = ''; telUltimo = ''; }
     pinPanel();
-  }, 600);
+  }, 300);
 }
 async function entrarConPin() {
   const t = $('#tel').value.replace(/\D/g, '').slice(-10), pin = $('#pinEntrar').value.replace(/\D/g, ''), msg = $('#pinMsg');
