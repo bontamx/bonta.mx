@@ -1249,7 +1249,7 @@ function guardarCliente() { store.set('bonta_cliente_v1', { nombre: $('#nombre')
     var salsas = state.data.productos.filter(function (p) { return gnorm(p.categoria).indexOf('salsa') === 0 && !p.agotado; });
     document.querySelectorAll('#grid .card').forEach(function (card) {
       var o = card.querySelector('[data-open]'); if (!o || card.querySelector('.mar-btn')) return;
-      var p = state.byId[o.dataset.open]; if (!p || gnorm(p.categoria).indexOf('salsa') === 0) return;
+     var p = state.byId[o.dataset.open]; if (!p || gnorm(p.categoria).indexOf('salsa') === 0 || gnorm(p.categoria).indexOf('lasagna') === 0) return;
       var nom = gnorm(p.nombre), claves = [];
       PARES.forEach(function (x) { if (nom.indexOf(x[0]) > -1) claves = x[1]; });
       var sug = []; claves.forEach(function (k) { salsas.forEach(function (s) { if (gnorm(s.nombre).indexOf(k) > -1 && sug.indexOf(s) < 0) sug.push(s); }); });
