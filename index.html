@@ -1093,9 +1093,9 @@ $('#mAdd').onclick = () => { const p = state.byId[state.modalId]; if (!p) return
 $('#finish').onclick = () => finalizar('tarjeta');
 $('#finishT').onclick = () => finalizar('transferencia');
 ['#recibe', '#recibeTel', '#dir', '#fecha', '#hora', '#modoAhora', '#modoProg'].forEach(id => $(id).addEventListener('input', renderResumen));
-$('#btnNosotros').onclick = abrirNosotros;
-$('#btnContacto').onclick = abrirContacto;
-$('#btnLegales').onclick = abrirLegales;
+$('#btnNosotros').onclick = () => { location.href = 'quienes-somos.html'; };
+$('#btnContacto').onclick = () => { location.href = 'contacto.html'; };
+$('#btnLegales').onclick = () => { location.href = 'legales.html'; };
 $('#kEnviar').onclick = enviarContacto;
 $('#dCerrar').onclick = () => cerrarCapa($('#doneLayer'));
 $('#cp').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); guardarCliente(); renderResumen(); });
@@ -1307,13 +1307,13 @@ function guardarCliente() { store.set('bonta_cliente_v1', { nombre: $('#nombre')
   /* ---------- Menú en el encabezado ---------- */
   var acciones = [
     ['Ver el menú', function () { go('menu'); }],
-    ['Armar mi pedido', function () { if (Object.keys(state.cart).length) document.getElementById('cartBtn').click(); else { go('menu'); toast('Toca + en las pastas que quieras'); } }],
-    ['Estado de mi pedido', function () { window.open(wa('Hola Bonta, quiero saber el estado de mi pedido. Mi folio es: '), '_blank', 'noopener'); }],
-    ['Zonas y horarios', function () { go('entregas'); }],
-    ['Preguntas frecuentes', abrirChat],
-    ['Quién es Fede', function () { go('historia'); }],
-    ['Quiénes somos', function () { abrirNosotros(); }],
-    ['Avisos legales', function () { abrirLegales(); }],
+    ['Armar mi pedido', function () { location.href = 'carrito.html'; }],
+    ['Estado de mi pedido', function () { location.href = 'estado-pedido.html'; }],
+    ['Zonas y horarios', function () { location.href = 'zonas-horarios.html'; }],
+    ['Preguntas frecuentes', function () { location.href = 'preguntas-frecuentes.html'; }],
+    ['Quién es Fede', function () { location.href = 'quienes-somos.html'; }],
+    ['Quiénes somos', function () { location.href = 'quienes-somos.html'; }],
+    ['Avisos legales', function () { location.href = 'legales.html'; }],
     ['Hablar por WhatsApp', function () { window.open(wa(), '_blank', 'noopener'); }]
   ];
   var top = document.querySelector('header.top'), cb = document.getElementById('cartBtn'), br = top && top.querySelector('.brand');
