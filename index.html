@@ -1076,7 +1076,7 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.hasAttribute('data-legales')) abrirLegales();
   else if (t.dataset.tipo) elegirTipo(t.dataset.tipo);
-  else if (t.dataset.open) abrirDetalle(t.dataset.open);
+  else if (t.dataset.open) location.href = 'producto.html?id=' + encodeURIComponent(t.dataset.open);
   else if (t.dataset.size) elegirTalla(t.dataset.size);
   else if (t.dataset.add) { if (agregar(t.dataset.add)) toast('Agregado: ' + state.byId[t.dataset.add].nombre); }
   else if (t.dataset.cat) { state.filtro = t.dataset.cat; renderChips(); renderGrid(); }
