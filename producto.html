@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONTA · Producto</title>
+<meta name="description" content="Pasta artesanal congelada y lasañas a domicilio en CDMX.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1440079241224196');fbq('track','PageView');
+</script>
+<style>
+:root{--cream:#fff8e2;--paper:#fffdf6;--kraft:#EFC86D;--kraft-soft:#FFF1C0;--olive:#7F5C0E;--dark:#2A1E16;--gold:#D4A43C;--ink:#2A1E16;--muted:#5A4A3C;--line:#EBD9A6}
+*{box-sizing:border-box}body{margin:0;font-family:'Lato',system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+a{color:var(--olive)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{font-family:'Cinzel',Georgia,serif;text-transform:uppercase;font-size:1.5rem;font-weight:600;letter-spacing:.14em;color:var(--olive);text-decoration:none}
+.brand small{display:block;font-size:.55rem;letter-spacing:.2em;text-align:center}
+.nav{display:flex;gap:8px}.nav a{text-decoration:none;font-weight:700;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--kraft-soft)}
+.badge{background:var(--gold);border-radius:999px;padding:0 7px;margin-left:4px}
+main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(42,30,22,.08);display:grid;grid-template-columns:1fr 1fr}
+.media{background:var(--kraft-soft);min-height:320px;display:grid;place-items:center;font-family:Georgia,serif;font-size:5rem;color:var(--olive)}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:26px}
+.cat{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:900;color:var(--olive)}
+h1{font-family:Georgia,serif;font-size:2rem;margin:6px 0}
+.desc{color:var(--muted);font-size:1.05rem;line-height:1.55}
+.price{font-size:1.8rem;font-weight:900;margin:16px 0 4px}.was{text-decoration:line-through;color:var(--muted);font-size:1.1rem;margin-left:8px}
+.sizes{display:flex;gap:8px;margin:14px 0}.size-btn{flex:1;padding:12px;border:2px solid var(--line);background:#fff;border-radius:12px;font:700 1rem 'Lato';cursor:pointer}
+.size-btn.on{border-color:var(--olive);background:var(--kraft-soft)}
+.qty{display:flex;align-items:center;gap:14px;margin:16px 0}.qty button{width:42px;height:42px;border-radius:50%;border:2px solid var(--olive);background:#fff;font-size:1.3rem;cursor:pointer}
+.qty output{font-size:1.2rem;font-weight:900;min-width:24px;text-align:center}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--olive);color:var(--kraft-soft);font:900 1.05rem 'Lato';cursor:pointer;text-align:center;text-decoration:none;margin-top:10px}
+.btn.ghost{background:#fff;color:var(--olive);border:2px solid var(--olive)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{background:var(--kraft-soft);border-left:5px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:16px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--dark);color:var(--kraft-soft);padding:13px 20px;border-radius:999px;font-weight:700;transition:.3s;z-index:20}
+.toast.show{transform:translateX(-50%)}
+footer{text-align:center;color:var(--muted);padding:26px}
+@media(max-width:720px){.card{grid-template-columns:1fr}.media{min-height:240px}}
+</style>
+</head>
+<body>
+<div role="note" style="background:linear-gradient(90deg,#ff7a00,#f43f1e);color:#fff;text-align:center;padding:14px 16px;font-family:'Lato',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.25">
+  <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+    <span style="font-size:2.6rem;font-weight:900;letter-spacing:-.02em;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.15)">3 MSI</span>
+    <span style="text-align:left">
+      <strong style="display:block;font-size:1.15rem">TASA 0% con tarjetas Santander 🎄</strong>
+      <span style="display:block;font-size:.85rem;opacity:.95">Hasta el 4 de enero, pagando tu pedido con tarjeta Santander por link de pago.</span>
+    </span>
+  </div>
+</div>
+<header class="top">
+  <a class="brand" href="index.html">BONTA<small>Pasta artesanal</small></a>
+  <nav class="nav"><a href="index.html">Menú</a><a href="carrito.html">Carrito<span class="badge" id="badge">0</span></a></nav>
+</header>
+<main><div id="app"><p>Cargando producto…</p></div></main>
+<footer>BONTA · Pasta artesanal congelada a domicilio en CDMX · Lunes a sábado 10:00–22:00</footer>
+<div class="toast" id="toast"></div>
+<script>
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxcJETuRZHIAhREQJydJme91wZJIC14bJsrMe4ObkzVSZSJLNFWD8oJD81WZutae_G-/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function px(ev,p){try{if(window.fbq)fbq('track',ev,p||{})}catch(e){}}
+function imgUrl(u){u=String(u||'').trim();if(!/^https?:\/\//i.test(u))return'';const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':u}
+function badge(){const c=store.get('bonta_carrito_v1')||{};$('#badge').textContent=Object.values(c).reduce((s,q)=>s+q,0)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)px('Contact',{content_name:'WhatsApp'})},true);
+badge();
+let productos=[],actual=null,cant=1;
+const esLasagna=p=>norm(p.categoria).indexOf('lasagna')===0;
+const tallaDe=p=>{const m=/\((chica|grande)\)\s*$/i.exec(p.nombre||'');return m?m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase():null};
+const baseDe=p=>(p.nombre||'').replace(/\s*\((chica|grande)\)\s*$/i,'').trim();
+function grupo(p){const g={chica:null,grande:null};productos.forEach(x=>{if(esLasagna(x)&&baseDe(x)===baseDe(p)&&tallaDe(x))g[tallaDe(x).toLowerCase()]=x});return g}
+function render(){
+  const p=actual,g=esLasagna(p)?grupo(p):null,img=imgUrl(p.imagen);
+  document.title='BONTA · '+p.nombre;
+  $('#app').innerHTML=`<article class="card">
+    <div class="media">${img?`<img src="${esc(img)}" alt="${esc(p.nombre)}" referrerpolicy="no-referrer">`:esc((p.nombre||'B').charAt(0))}</div>
+    <div class="body">
+      <span class="cat">${esc(p.categoria)}</span>
+      <h1>${esc(esLasagna(p)?baseDe(p):p.nombre)}</h1>
+      <p class="desc">${esc(p.descripcion||'')}</p>
+      ${g&&g.chica&&g.grande?`<div class="sizes">${[g.chica,g.grande].map(x=>`<button type="button" class="size-btn${x.id===p.id?' on':''}" data-size="${esc(x.id)}">${tallaDe(x)} · ${money(x.precio)}</button>`).join('')}</div>`:''}
+      <div class="price">${money(p.precio)}${p.enPromo&&p.precioRegular?`<span class="was">${money(p.precioRegular)}</span>`:''}</div>
+      ${esLasagna(p)?`<div class="note">Incluye ${tallaDe(p)==='Grande'?5:2} baguettes de 20 cm con mantequilla de ajo confitado. Reserva con 3 días de anticipación y pago por adelantado.</div>`:''}
+      <div class="qty"><button type="button" id="menos" aria-label="Quitar uno">−</button><output id="cant">${cant}</output><button type="button" id="mas" aria-label="Agregar uno">+</button></div>
+      <button class="btn" id="add" ${p.agotado?'disabled':''}>${p.agotado?'Agotado':'Agregar al carrito · '+money(p.precio*cant)}</button>
+      <a class="btn ghost" href="carrito.html">Ir a mi carrito</a>
+      <a class="btn ghost" href="index.html">Ver todo el menú</a>
+    </div></article>`;
+  document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{const np=productos.find(x=>x.id===b.dataset.size);if(np){actual=np;history.replaceState(null,'','producto.html?id='+encodeURIComponent(np.id));render();ver()}});
+  $('#menos').onclick=()=>{cant=Math.max(1,cant-1);render()};
+  $('#mas').onclick=()=>{cant=Math.min(99,cant+1);render()};
+  const add=$('#add');if(add)add.onclick=()=>{
+    const c=store.get('bonta_carrito_v1')||{};c[p.id]=Math.min(99,(c[p.id]||0)+cant);store.set('bonta_carrito_v1',c);badge();
+    px('AddToCart',{content_ids:[p.id],content_name:p.nombre,content_category:p.categoria,content_type:'product',value:Math.round(p.precio*cant*100)/100,currency:'MXN',num_items:cant});
+    toast('Agregado: '+cant+' × '+p.nombre);
+  };
+}
+function ver(){const p=actual;px('ViewContent',{content_ids:[p.id],content_name:p.nombre,content_category:p.categoria,content_type:'product',value:p.precio,currency:'MXN'})}
+fetch(WEB_APP_URL+'?action=data').then(r=>r.json()).then(d=>{
+  productos=(d&&d.productos)||[];
+  const id=new URLSearchParams(location.search).get('id')||'';
+  actual=productos.find(p=>p.id===id)||productos[0];
+  if(!actual){$('#app').innerHTML='<p>No encontramos este producto. <a href="index.html">Ver el menú</a></p>';return}
+  render();ver();
+}).catch(()=>{$('#app').innerHTML='<p>Sin conexión. <a href="index.html">Ver el menú</a></p>'});
+</script>
+</body>
+</html>

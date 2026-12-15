@@ -555,6 +555,19 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
 };
+/* ---------- Píxel de Meta: eventos estándar para marketing ---------- */
+function px(ev, params, opts) { try { if (window.fbq) fbq('track', ev, params || {}, opts || {}); } catch (e) { /* sin píxel */ } }
+function pxProducto(p, q) { q = q || 1; return { content_ids: [p.id], content_name: p.nombre, content_category: p.categoria, content_type: 'product', value: Math.round(p.precio * q * 100) / 100, currency: 'MXN', num_items: q }; }
+function pxCarrito() { const t = totales(); return { content_ids: t.ls.map(l => l.p.id), contents: t.ls.map(l => ({ id: l.p.id, quantity: l.q, item_price: l.p.precio })), content_type: 'product', value: t.subtotal, currency: 'MXN', num_items: t.cantidad }; }
+function pxCompra(folio, total) {
+  const clave = 'bonta_purchase_' + folio;
+  if (store.get(clave)) return;
+  const pago = store.get('bonta_pago_v1') || {};
+  const items = pago.items || [];
+  px('Purchase', { content_ids: items.map(i => i.id), contents: items.map(i => ({ id: i.id, quantity: i.cant })), content_type: 'product', value: Number(total != null ? total : pago.total) || 0, currency: 'MXN', num_items: items.reduce((s, i) => s + i.cant, 0) }, { eventID: folio });
+  store.set(clave, 1);
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="wa.me"]'); if (a) px('Contact', { content_name: 'WhatsApp' }); }, true);
 function imgUrl(u) {
   u = String(u || '').trim();
   if (!/^https?:\/\//i.test(u)) return '';
@@ -759,6 +772,7 @@ document.addEventListener('keydown', e => {
 /* ---------- Detalle del producto ---------- */
 function abrirDetalle(id, keepQty) {
   const p = state.byId[id]; if (!p) return;
+  if (!keepQty) px('ViewContent', pxProducto(p));
   state.modalId = id; if (!keepQty) state.modalQty = 1;
   $('#mMedia').innerHTML = mediaHTML(p, p.agotado ? (esEncargo() ? '<span class="tag">Por encargo</span>' : '<span class="tag fuera">Agotado</span>') : (p.enPromo ? '<span class="tag">Promoción</span>' : ''));
   $('#mCat').textContent = p.categoria;
@@ -799,6 +813,7 @@ function agregar(id, n = 1) {
   if (!state.byId[id]) return false;
   if (libres(id) < n) { toast(tope(id) ? `Solo hay ${tope(id)} disponibles` : 'Producto agotado'); return false; }
   state.cart[id] = Math.min(99, (state.cart[id] || 0) + n);
+  px('AddToCart', pxProducto(state.byId[id], n));
   renderCart(); guardarCarrito();
   const b = $('#badge'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 250);
   return true;
@@ -921,6 +936,7 @@ async function finalizar(metodo = 'tarjeta') {
   if (state.enviando) return;
   const { t, total, paga, conEntrega } = renderResumen();
   if ($('#finish').disabled) return;
+  px('AddPaymentInfo', Object.assign(pxCarrito(), { value: total, payment_method: metodo }));
   state.enviando = true; $('#finish').disabled = true; $('#finishT').disabled = true; $('#finishTxt').textContent = (paga && metodo === 'tarjeta') ? 'Abriendo el pago seguro…' : 'Guardando tu pedido…';
   $('#alerta').innerHTML = '';
   let redirigiendo = false;
@@ -929,7 +945,7 @@ async function finalizar(metodo = 'tarjeta') {
       nombre: $('#nombre').value.trim(), apellido: $('#apellido').value.trim(), cp: $('#cp').value.replace(/\D/g, ''), metodo, ...(conEntrega ? datosEntrega() : {}),
       ...(conEntrega ? datosPin() : {}),
       items: t.ls.map(l => ({ id: l.p.id, cant: l.q })), totalEsperado: total,
-      retorno: location.protocol === 'https:' ? location.origin + location.pathname : ''
+      retorno: location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, 'pago-realizado.html') : ''
     });
     if (!r || !r.ok) {
       const msg = (r && r.error) || 'No pudimos guardar tu pedido. Inténtalo de nuevo.';
@@ -941,12 +957,13 @@ async function finalizar(metodo = 'tarjeta') {
     }
     if (r.pagoUrl) {
       // El carrito se conserva hasta confirmar el pago (si el cliente regresa sin pagar, no pierde nada).
-      store.set('bonta_pago_v1', { folio: r.folio });
+      store.set('bonta_pago_v1', { folio: r.folio, total: r.total != null ? r.total : total, items: t.ls.map(l => ({ id: l.p.id, cant: l.q })) });
       redirigiendo = true;
       location.href = r.pagoUrl;
       return;
     }
     if (r.transferencia) {
+      px('Lead', Object.assign(pxCarrito(), { value: r.total != null ? r.total : total, content_name: 'Pedido por transferencia ' + (r.folio || '') }));
       state.cart = {}; guardarCarrito(); renderCart(); cerrarCapa($('#cartLayer'));
       const tr = r.transferencia;
       const pl = r.plazoMin ? (r.plazoMin >= 60 ? `${Math.floor(r.plazoMin / 60)} h${r.plazoMin % 60 ? ' ' + (r.plazoMin % 60) + ' min' : ''}` : `${r.plazoMin} min`) : '';
@@ -954,6 +971,7 @@ async function finalizar(metodo = 'tarjeta') {
         html: `<p>Banco: <b>${esc(tr.banco || '—')}</b></p><p>Titular: <b>${esc(tr.titular || '—')}</b></p><p>CLABE: <b>${esc(tr.clabe)}</b></p><p>Concepto: <b>${esc(tr.concepto)}</b></p><p>Monto: <b>${money(r.total)}</b></p>` });
       return;
     }
+    px('Lead', Object.assign(pxCarrito(), { value: r.total != null ? r.total : total, content_name: 'Pedido por WhatsApp ' + (r.folio || '') }));
     state.cart = {}; guardarCarrito(); renderCart();
     cerrarCapa($('#cartLayer'));
     mostrarListo({ titulo: '¡Pedido registrado!', texto: 'Ya guardamos tu pedido. Para confirmarlo, envía el mensaje por WhatsApp; ahí coordinamos pago y entrega.', link: r.waUrl });
@@ -981,6 +999,7 @@ async function revisarRegresoPago() {
     await new Promise(ok => setTimeout(ok, 4000));
   }
   if (estatus === 'Pagado') {
+    pxCompra(folio, r && r.total);
     state.cart = {}; guardarCarrito(); renderCart(); store.set('bonta_pago_v1', null);
     if (r && r.waUrl) {
       mostrarListo({ titulo: '¡Pago recibido! 🎉', texto: `Último paso: toca el botón para enviarnos por WhatsApp la confirmación de tu pedido ${folio} con los datos de entrega. Así lo programamos.`, link: r.waUrl, linkTxt: 'Enviar confirmación por WhatsApp' });
@@ -1067,7 +1086,7 @@ document.addEventListener('click', e => {
   else if (t.hasAttribute('data-close')) cerrarCapa(t.closest('.overlay'));
 });
 ['modal', 'cartLayer', 'aboutLayer', 'contactLayer', 'legalLayer'].forEach(id => $('#' + id).addEventListener('click', e => { if (e.target.id === id) cerrarCapa(e.target); }));
-$('#cartBtn').onclick = () => abrirCapa($('#cartLayer'));
+$('#cartBtn').onclick = () => { if (Object.keys(state.cart).length) px('InitiateCheckout', pxCarrito()); abrirCapa($('#cartLayer')); };
 $('#mMenos').onclick = () => { state.modalQty = Math.max(1, state.modalQty - 1); actualizarModalQty(); };
 $('#mMas').onclick = () => { state.modalQty = Math.min(99, state.modalQty + 1); actualizarModalQty(); };
 $('#mAdd').onclick = () => { const p = state.byId[state.modalId]; if (!p) return; const ok = agregar(p.id, state.modalQty); cerrarCapa($('#modal')); if (ok) toast(`Agregado: ${state.modalQty} × ${p.nombre}`); };
@@ -1156,7 +1175,7 @@ function guardarCliente() { store.set('bonta_cliente_v1', { nombre: $('#nombre')
 (function iniciar() {
   const c = store.get('bonta_carrito_v1'); if (c && typeof c === 'object') state.cart = c;
   const cli = store.get('bonta_cliente_v1'); if (cli) { $('#nombre').value = cli.nombre || ''; $('#apellido').value = cli.apellido || ''; $('#cp').value = String(cli.cp || '').replace(/\D/g, '').slice(0, 5); $('#tel').value = cli.tel || ''; }
-  cargar().then(revisarRegresoPago);
+  cargar().then(revisarRegresoPago).then(() => { if (location.hash === '#carrito' && Object.keys(state.cart).length) $('#cartBtn').click(); });
 })();
 </script>
 <script src="chat.js"></script>

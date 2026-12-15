@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BONTA · Pago realizado</title>
+<meta name="description" content="Confirmación de tu pedido BONTA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1440079241224196');fbq('track','PageView');
+</script>
+<style>
+:root{--cream:#fff8e2;--paper:#fffdf6;--kraft:#EFC86D;--kraft-soft:#FFF1C0;--olive:#7F5C0E;--dark:#2A1E16;--gold:#D4A43C;--ink:#2A1E16;--muted:#5A4A3C;--line:#EBD9A6}
+*{box-sizing:border-box}body{margin:0;font-family:'Lato',system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+a{color:var(--olive)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font-family:'Cinzel',Georgia,serif;text-transform:uppercase;font-size:1.5rem;font-weight:600;letter-spacing:.14em;color:var(--olive);text-decoration:none}
+.brand small{display:block;font-size:.55rem;letter-spacing:.2em;text-align:center}
+.nav{display:flex;gap:8px}.nav a{text-decoration:none;font-weight:700;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--kraft-soft)}
+main{max-width:680px;margin:0 auto;padding:34px 16px 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:34px 28px;text-align:center;box-shadow:0 10px 30px rgba(42,30,22,.08)}
+.icon{font-size:3.6rem}
+h1{font-family:Georgia,serif;font-size:2rem;margin:10px 0}
+p{color:var(--muted);font-size:1.05rem;line-height:1.55}
+.folio{display:inline-block;background:var(--kraft-soft);border:2px dashed var(--gold);border-radius:12px;padding:10px 22px;font-weight:900;font-size:1.2rem;letter-spacing:.06em;margin:12px 0}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--olive);color:var(--kraft-soft);font:900 1.05rem 'Lato';cursor:pointer;text-align:center;text-decoration:none;margin-top:12px}
+.btn.wa{background:#1faa55;color:#fff}
+.btn.ghost{background:#fff;color:var(--olive);border:2px solid var(--olive)}
+footer{text-align:center;color:var(--muted);padding:26px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">BONTA<small>Pasta artesanal</small></a>
+  <nav class="nav"><a href="index.html">Menú</a><a href="carrito.html">Carrito</a></nav>
+</header>
+<main><div class="card" id="app">
+  <div class="icon">⏳</div><h1>Confirmando tu pago…</h1>
+  <p>Un momento, estamos verificando con el banco.</p>
+</div></main>
+<footer>BONTA · Pasta artesanal congelada a domicilio en CDMX · Lunes a sábado 10:00–22:00</footer>
+<script>
+const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxcJETuRZHIAhREQJydJme91wZJIC14bJsrMe4ObkzVSZSJLNFWD8oJD81WZutae_G-/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function px(ev,p,opts){try{if(window.fbq)fbq('track',ev,p||{},opts||{})}catch(e){}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)px('Contact',{content_name:'WhatsApp'})},true);
+function compra(folio,total){
+  const clave='bonta_purchase_'+folio;
+  if(store.get(clave))return;
+  const pago=store.get('bonta_pago_v1')||{},items=pago.items||[];
+  px('Purchase',{content_ids:items.map(i=>i.id),contents:items.map(i=>({id:i.id,quantity:i.cant})),content_type:'product',value:Number(total!=null?total:pago.total)||0,currency:'MXN',num_items:items.reduce((s,i)=>s+i.cant,0)},{eventID:folio});
+  store.set(clave,1);
+}
+function mostrar(icono,titulo,texto,folio,link,linkTxt){
+  $('#app').innerHTML=`<div class="icon">${icono}</div><h1>${esc(titulo)}</h1><p>${esc(texto)}</p>
+  ${folio?`<div class="folio">${esc(folio)}</div>`:''}
+  ${link?`<a class="btn wa" href="${esc(link)}" target="_blank" rel="noopener">${esc(linkTxt||'Enviar confirmación por WhatsApp')}</a>`:''}
+  <a class="btn ghost" href="index.html">Volver al menú</a>`;
+}
+(async function(){
+  const q=new URLSearchParams(location.search);
+  const folio=(q.get('folio')||'').toUpperCase();
+  if(q.get('pago')==='error'){
+    mostrar('😔','El pago no se completó','No se hizo ningún cargo. Tu carrito sigue guardado: puedes intentarlo de nuevo.',folio,'carrito.html','Volver a mi carrito');
+    return;
+  }
+  if(!/^BON-[0-9A-F]{6}$/.test(folio)){
+    mostrar('🍝','Gracias por tu pedido','Si ya pagaste, tu confirmación llegó por WhatsApp. Guarda tu folio por cualquier duda.','','index.html','Ver el menú');
+    return;
+  }
+  let estatus='',r=null;
+  const token=q.get('t')||'';
+  for(let i=0;i<4;i++){
+    try{
+      r=await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verificar',folio:folio,token:token})}).then(x=>x.json());
+      estatus=r&&r.ok?r.estatus:'';
+    }catch(e){estatus=''}
+    if(estatus==='Pagado')break;
+    await new Promise(ok=>setTimeout(ok,4000));
+  }
+  if(estatus==='Pagado'){
+    compra(folio,r&&r.total);
+    store.set('bonta_carrito_v1',{});store.set('bonta_pago_v1',null);
+    if(r&&r.waUrl){
+      mostrar('🎉','¡Pago recibido!','Último paso: toca el botón para enviarnos por WhatsApp la confirmación de tu pedido con los datos de entrega. Así lo programamos.',folio,r.waUrl,'Enviar confirmación por WhatsApp');
+    }else{
+      mostrar('🎉','¡Pago recibido!','Tu pedido está confirmado. Te contactaremos por teléfono para coordinar la entrega.',folio);
+    }
+  }else{
+    mostrar('⏳','Aún no vemos tu pago','Si ya pagaste, tu pedido se confirmará en unos minutos y te contactaremos. Guarda este folio por cualquier duda.',folio);
+  }
+})();
+</script>
+</body>
+</html>
