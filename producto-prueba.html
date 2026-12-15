@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BONTA · Producto de prueba</title>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1440079241224196');
+fbq('track','PageView');
+fbq('track','ViewContent',{content_ids:['DUMMY-00'],content_name:'Producto de prueba BONTA',content_type:'product',value:0,currency:'MXN'});
+</script>
+<style>
+body{margin:0;font-family:Georgia,serif;background:#FFF1C0;color:#2A1E16;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{background:#fffdf4;border:2px solid #D4A43C;border-radius:18px;padding:32px;max-width:420px;width:90%;text-align:center;box-shadow:0 10px 30px rgba(42,30,22,.15)}
+h1{color:#7F5C0E;margin:0 0 8px}
+.precio{font-size:2rem;color:#5A4A3C;margin:16px 0}
+button{display:block;width:100%;margin:10px 0;padding:14px;border:0;border-radius:999px;background:#7F5C0E;color:#FFF1C0;font-size:1rem;cursor:pointer}
+button.sec{background:#EFC86D;color:#2A1E16}
+#msg{color:#5A4A3C;min-height:1.2em}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Producto de prueba BONTA</h1>
+<p>Producto dummy para pruebas de eventos. No está en venta y no aparece en el menú.</p>
+<div class="precio">$0.00 MXN</div>
+<button onclick="agregar()">Agregar al carrito (prueba)</button>
+<button class="sec" onclick="checkout()">Iniciar compra (prueba)</button>
+<button class="sec" onclick="compra()">Completar compra $0 (prueba)</button>
+<p id="msg"></p>
+</div>
+<script>
+var datos={content_ids:['DUMMY-00'],content_name:'Producto de prueba BONTA',content_type:'product',value:0,currency:'MXN'};
+function agregar(){fbq('track','AddToCart',datos);document.getElementById('msg').textContent='Evento AddToCart enviado ($0).';}
+function checkout(){fbq('track','InitiateCheckout',datos);document.getElementById('msg').textContent='Evento InitiateCheckout enviado ($0).';}
+function compra(){fbq('track','Purchase',datos);document.getElementById('msg').textContent='Evento Purchase enviado ($0). No se generó ningún pedido real.';}
+</script>
+</body>
+</html>
