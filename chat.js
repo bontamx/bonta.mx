@@ -94,7 +94,13 @@
   var ocupado = false;
 
   function burbuja(t, quien, waUrl) {
-    var b = el('div', { 'class': 'bc-m ' + (quien === 'u' ? 'bc-u' : 'bc-b') }, t);   // textContent: nunca HTML
+    var b = el('div', { 'class': 'bc-m ' + (quien === 'u' ? 'bc-u' : 'bc-b') });
+    String(t == null ? '' : t).split(/(https:\/\/[^\s]+)/g).forEach(function (parte) {
+      if (/^https:\/\//.test(parte)) {
+        var a = el('a', { 'class': 'bc-wa', href: parte, target: '_blank', rel: 'noopener' }, 'Ver y pedir');
+        b.appendChild(document.createElement('br')); b.appendChild(a);
+      } else if (parte) b.appendChild(document.createTextNode(parte));
+    });
     if (waUrl && /^https:\/\/wa\.me\//.test(waUrl)) {
       var a = el('a', { 'class': 'bc-wa', href: waUrl, target: '_blank', rel: 'noopener' }, 'Escribir por WhatsApp');
       b.appendChild(document.createElement('br')); b.appendChild(a);
