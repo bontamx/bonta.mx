@@ -120,6 +120,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0;color
 .media{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,var(--kraft-soft),#f4ead5);overflow:hidden}
 .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
 .card:hover .media img{transform:scale(1.04)}
+.card.lasagna .media{background:#FFF1C0}
+.card.lasagna .media img{object-fit:contain;padding:6%;box-sizing:border-box}
+.card.lasagna:hover .media img{transform:none}
 .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--kraft);font-family:var(--serif);font-size:4rem;font-weight:700;
   background:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 10px,transparent 10px 20px),linear-gradient(135deg,var(--kraft-soft),#efe2c6)}
 .tag{position:absolute;top:12px;left:12px;padding:5px 12px;border-radius:999px;background:var(--gold);color:#fff;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:var(--shadow)}
@@ -719,7 +722,7 @@ function elegirTalla(id) {
 }
 function tarjetaSimple(p, i) {
   return `
-    <article class="card${p.agotado && !esEncargo() ? ' agotado' : ''}" style="animation-delay:${Math.min(i, 8) * 50}ms">
+    <article class="card${esLasagna(p) ? ' lasagna' : ''}${p.agotado && !esEncargo() ? ' agotado' : ''}" style="animation-delay:${Math.min(i, 8) * 50}ms">
       <button class="card-open" type="button" data-open="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">
         <div class="media">${mediaHTML(p, p.agotado ? (esEncargo() ? '<span class="tag">Por encargo</span>' : '<span class="tag fuera">Agotado</span>') : (p.enPromo ? '<span class="tag">Promoción</span>' : ''))}</div>
         <div class="card-body">
@@ -739,7 +742,7 @@ function tarjetaLasagna(g, i) {
         ${[g.chica, g.grande].map(x => `<button type="button" class="size-btn${x.id === sel.id ? ' on' : ''}" data-size="${esc(x.id)}" aria-pressed="${x.id === sel.id}">${tallaDe(x)} · ${money(x.precio)}</button>`).join('')}
       </div>` : '';
   return `
-    <article class="card${sel.agotado && !esEncargo() ? ' agotado' : ''}" style="animation-delay:${Math.min(i, 8) * 50}ms">
+    <article class="card lasagna${sel.agotado && !esEncargo() ? ' agotado' : ''}" style="animation-delay:${Math.min(i, 8) * 50}ms">
       <button class="card-open" type="button" data-open="${esc(sel.id)}" aria-label="Ver ${esc(g.base)}">
         <div class="media">${mediaHTML(sel, sel.agotado ? (esEncargo() ? '<span class="tag">Por encargo</span>' : '<span class="tag fuera">Agotado</span>') : (sel.enPromo ? '<span class="tag">Promoción</span>' : ''))}</div>
         <div class="card-body">

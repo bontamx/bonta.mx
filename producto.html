@@ -28,6 +28,8 @@ main{max-width:980px;margin:0 auto;padding:22px 16px 60px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(42,30,22,.08);display:grid;grid-template-columns:1fr 1fr}
 .media{background:var(--kraft-soft);min-height:320px;display:grid;place-items:center;font-family:Georgia,serif;font-size:5rem;color:var(--olive)}
 .media img{width:100%;height:100%;object-fit:cover;display:block}
+.card.lasagna .media{background:#FFF1C0;aspect-ratio:4/3;min-height:0}
+.card.lasagna .media img{object-fit:contain;padding:6%;box-sizing:border-box}
 .body{padding:26px}
 .cat{text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:900;color:var(--olive)}
 h1{font-family:Georgia,serif;font-size:2rem;margin:6px 0}
@@ -85,7 +87,7 @@ function grupo(p){const g={chica:null,grande:null};productos.forEach(x=>{if(esLa
 function render(){
   const p=actual,g=esLasagna(p)?grupo(p):null,img=imgUrl(p.imagen);
   document.title='BONTA · '+p.nombre;
-  $('#app').innerHTML=`<article class="card">
+  $('#app').innerHTML=`<article class="card${esLasagna(p)?' lasagna':''}">
     <div class="media">${img?`<img src="${esc(img)}" alt="${esc(p.nombre)}" referrerpolicy="no-referrer">`:esc((p.nombre||'B').charAt(0))}</div>
     <div class="body">
       <span class="cat">${esc(p.categoria)}</span>
