@@ -219,6 +219,10 @@ footer strong{font-family:var(--serif);color:var(--olive-dark)}
 #progWrap{display:flex;gap:8px}#progWrap[hidden]{display:none}#progWrap input,#progWrap select{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--line);font:inherit}
 .hint{font-size:.85rem;color:var(--muted);margin:8px 0 0}.hint[hidden]{display:none}
 .duda{display:block;text-align:center;font-size:.85rem;margin-top:10px;color:var(--olive-dark)}
+.btn.wa-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:#25D366;color:#fff;text-decoration:none}
+.btn.wa-cta:hover{background:#1eb85a}
+.btn.wa-cta[hidden]{display:none}
+.trust{text-align:center;color:var(--muted);font-size:.8rem;margin:10px 4px 0}
 .extra{background:var(--olive-soft);border-radius:12px;padding:12px 14px;text-align:left;font-size:.95rem;margin:8px 0}.extra[hidden]{display:none}
 .extra b{color:var(--olive-dark)}
 .form input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:1rem;color:var(--ink);transition:border-color .2s,box-shadow .2s}
@@ -473,6 +477,8 @@ footer strong{font-family:var(--serif);color:var(--olive-dark)}
         <span id="finishTxt">Finalizar pedido</span>
       </button>
       <button class="btn ghost" type="button" id="finishT" hidden disabled>Pagar con transferencia</button>
+      <a class="btn wa-cta" id="waCarrito" href="#" target="_blank" rel="noopener" hidden>Pedir por WhatsApp</a>
+      <p class="trust">Pago seguro con Clip · 3 MSI Santander hasta el 4 de enero · Entrega lun–sáb 10:00–22:00</p>
       <a class="duda" id="waDuda" href="#" target="_blank" rel="noopener">¿Dudas o descuento especial? Escríbenos por WhatsApp</a>
     </div>
   </aside>
@@ -932,6 +938,22 @@ function renderResumen() {
   $('#finish .wa').style.display = paga ? 'none' : '';
   if (!state.enviando) $('#finishTxt').textContent = paga ? 'Pagar con tarjeta ' + money(total) : 'Finalizar pedido por WhatsApp';
   $('#waDuda').href = 'https://wa.me/' + (a.whatsapp || '') + '?text=' + encodeURIComponent('Hola Bonta, tengo una duda sobre mi pedido / quisiera consultar un descuento especial.');
+  const waC = $('#waCarrito');
+  if (waC) {
+    waC.hidden = !t.ls.length;
+    if (t.ls.length) {
+      const envioTxt = env.estado === 'ok' ? 'Envío (C.P. ' + cp + '): ' + (env.gratis ? 'GRATIS' : money(env.costo))
+        : env.estado === 'sin_cobertura' ? 'Envío (C.P. ' + cp + '): por cotizar, estoy fuera de su zona'
+        : 'Envío: por calcular según mi código postal';
+      const msg = ['Hola Bonta, quiero pedir:', '']
+        .concat(t.ls.map(l => '• ' + l.q + ' × ' + l.p.nombre + ' — ' + money(l.p.precio * l.q)))
+        .concat(['', 'Subtotal: ' + money(t.subtotal)])
+        .concat(t.combo.descuento ? ['Promo: −' + money(t.combo.descuento)] : [])
+        .concat([envioTxt, 'Total: ' + money(total) + (env.estado === 'sin_cobertura' ? ' + envío' : ''), '', '¿Me confirman disponibilidad y forma de pago? Gracias.'])
+        .join('\n');
+      waC.href = 'https://wa.me/' + String(a.whatsapp || '525532664433').replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+    }
+  }
   return { t, env, total, paga, conEntrega };
 }
 

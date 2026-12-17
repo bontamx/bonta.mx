@@ -44,6 +44,22 @@ h1{font-family:Georgia,serif;font-size:2rem;margin:4px 0 16px}
 .btn.ghost{background:#fff;color:var(--olive);border:2px solid var(--olive)}
 .empty{text-align:center;padding:44px 16px}.empty .big{font-family:Georgia,serif;font-size:4rem;color:var(--gold)}
 footer{text-align:center;color:var(--muted);padding:26px}
+.btn.wa{background:#25D366;color:#fff}
+.trust{text-align:center;color:var(--muted);font-size:.85rem;margin:10px 4px 0}
+.cpbox{margin-top:18px;background:var(--kraft-soft);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cpbox label{display:grid;gap:6px;font-weight:900;color:var(--olive);font-size:.92rem}
+.cpbox input{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-size:1.05rem;color:var(--ink)}
+.cpbox input:focus{outline:none;border-color:var(--olive)}
+.cpmsg{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.cpmsg.ok{color:var(--olive);font-weight:700}
+.stickybar{display:none}
+@media(max-width:640px){
+  body{padding-bottom:86px}
+  .stickybar{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--paper);border-top:2px solid var(--gold);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(42,30,22,.14)}
+  .stickybar .st-total{font-weight:900;font-size:1.15rem;white-space:nowrap}
+  .stickybar .st-total small{display:block;font-weight:700;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stickybar a{flex:1;padding:14px;border-radius:14px;background:var(--olive);color:var(--kraft-soft);font-weight:900;text-align:center;text-decoration:none}
+}
 </style>
 </head>
 <body>
@@ -64,6 +80,7 @@ footer{text-align:center;color:var(--muted);padding:26px}
   <h1>Mi carrito</h1>
   <div class="card" id="app"><p>Cargando tu carrito…</p></div>
 </main>
+<div class="stickybar" id="stickybar" hidden><div class="st-total"><small>Total</small><span id="stTotal">$0</span></div><a href="index.html#carrito">Finalizar compra</a></div>
 <footer>BONTA · Pasta artesanal congelada a domicilio en CDMX · Lunes a sábado 10:00–22:00</footer>
 <script>
 const WEB_APP_URL='https://script.google.com/macros/s/AKfycbxcJETuRZHIAhREQJydJme91wZJIC14bJsrMe4ObkzVSZSJLNFWD8oJD81WZutae_G-/exec';
@@ -75,16 +92,100 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 function px(ev,p){try{if(window.fbq)fbq('track',ev,p||{})}catch(e){}}
 function imgUrl(u){u=String(u||'').trim();if(!/^https?:\/\//i.test(u))return'';const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w1000':u}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(a)px('Contact',{content_name:'WhatsApp'})},true);
-let byId={},checkoutDisparado=false;
+let byId={},checkoutDisparado=false,zonas=[],ajustes={},combos=[];
+let cpActual=String((store.get('bonta_cliente_v1')||{}).cp||'').replace(/\D/g,'').slice(0,5);
 function cart(){return store.get('bonta_carrito_v1')||{}}
 function lineas(){return Object.entries(cart()).map(([id,q])=>({p:byId[id],q})).filter(l=>l.p)}
 function badge(){$('#badge').textContent=lineas().reduce((s,l)=>s+l.q,0)}
 const esLasagna=p=>norm(p.categoria).indexOf('lasagna')===0;
 const tallaDe=p=>{const m=/\((chica|grande)\)\s*$/i.exec(p.nombre||'');return m?m[1].toLowerCase():null};
+const normCombo=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'_');
+const catKey=s=>normCombo(s).replace(/s$/,'');
+function calcularCombos(ls){
+  const un=[];ls.forEach(l=>{for(let i=0;i<l.q;i++)un.push({p:l.p,usada:false})});
+  let total=0;const aplicados=[];
+  (combos||[]).forEach(c=>{
+    const alts=String(c.principal||'').split(';').map(x=>normCombo(x)).filter(Boolean).map(kk=>({kk,pal:kk.split('_').filter(w=>w.length>2&&!['con','los','las','del'].includes(w))}));
+    const coincide=p=>alts.some(({kk,pal})=>normCombo(p.id)===kk||(pal.length>0&&pal.every(w=>normCombo(p.nombre).includes(w))));
+    const princ=un.filter(u=>!u.usada&&alts.length&&coincide(u.p));
+    const comp=un.filter(u=>!u.usada&&!princ.includes(u)&&catKey(u.p.categoria)===catKey(c.categoria)).sort((a,b)=>b.p.precio-a.p.precio);
+    const pares=Math.min(princ.length,comp.length);let ahorro=0;
+    for(let i=0;i<pares;i++){princ[i].usada=comp[i].usada=true;ahorro+=Math.max(0,princ[i].p.precio+comp[i].p.precio-c.precio)}
+    ahorro=Math.round(ahorro*100)/100;
+    if(pares&&ahorro>0){total+=ahorro;aplicados.push({nombre:c.nombre,veces:pares,ahorro})}
+  });
+  return{descuento:Math.round(total*100)/100,aplicados};
+}
+/* Misma lógica de envío que index.html: 0 pastas envío completo, 1 pasta apoyo, 2+ gratis */
+function calcularEnvio(cp,pastas){
+  cp=String(cp||'').replace(/\D/g,'');
+  if(cp.length!==5)return{estado:'cp_invalido'};
+  const zona=zonas.find(z=>String(z.cp)===cp);
+  if(!zona)return{estado:'sin_cobertura'};
+  const subsidio=Number(ajustes.subsidio)||0;
+  let descuento=0;
+  if(pastas>=2)descuento=zona.costo;
+  else if(pastas===1)descuento=Math.min(zona.costo,Math.max(0,subsidio));
+  const costo=Math.max(0,Math.ceil(Math.round((zona.costo-descuento)*100)/100));
+  return{estado:'ok',costo,descuento,gratis:costo===0&&zona.costo>0,tiempo:zona.tiempo};
+}
+function totales(){
+  const ls=lineas();
+  const subtotal=Math.round(ls.reduce((s,l)=>s+l.p.precio*l.q,0)*100)/100;
+  const pastas=ls.reduce((s,l)=>s+(l.p.subsidia?l.q:0),0);
+  const combo=calcularCombos(ls);
+  const env=calcularEnvio(cpActual,pastas);
+  let total=subtotal-combo.descuento;
+  if(env.estado==='ok')total+=env.costo;
+  total=Math.round(total*100)/100;
+  return{ls,subtotal,pastas,combo,env,total};
+}
+function waHref(t){
+  const num=String(ajustes.whatsapp||'525532664433').replace(/\D/g,'');
+  const lineasMsg=t.ls.map(l=>'• '+l.q+' × '+l.p.nombre+' — '+money(l.p.precio*l.q));
+  let envioTxt;
+  if(t.env.estado==='ok')envioTxt='Envío (C.P. '+cpActual+'): '+(t.env.gratis?'GRATIS':money(t.env.costo));
+  else if(t.env.estado==='sin_cobertura')envioTxt='Envío (C.P. '+cpActual+'): por cotizar, estoy fuera de su zona';
+  else envioTxt='Envío: por calcular según mi código postal';
+  const msg=['Hola Bonta, quiero pedir:',''].concat(lineasMsg,['','Subtotal: '+money(t.subtotal)])
+    .concat(t.combo.descuento?['Promo: −'+money(t.combo.descuento)]:[])
+    .concat([envioTxt,'Total: '+money(t.total)+(t.env.estado==='sin_cobertura'?' + envío':''),'','¿Me confirman disponibilidad y forma de pago? Gracias.'])
+    .join('\n');
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(msg);
+}
+function refrescar(){
+  const t=totales();
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
+  set('rSubtotal',money(t.subtotal));
+  const promoRow=document.getElementById('rPromoRow');
+  if(promoRow){promoRow.hidden=!t.combo.descuento;set('rPromo','−'+money(t.combo.descuento))}
+  set('rEnvio',t.env.estado==='ok'?(t.env.gratis?'Gratis':money(t.env.costo)):t.env.estado==='sin_cobertura'?'Por cotizar':'—');
+  set('rTotal',money(t.total)+(t.env.estado==='sin_cobertura'?' + envío':''));
+  set('stTotal',money(t.total)+(t.env.estado==='sin_cobertura'?' + envío':''));
+  const msg=document.getElementById('cpMsg');
+  if(msg){
+    if(t.env.estado==='ok'){
+      const tiempo=t.env.tiempo?(' · entrega aprox. '+(String(t.env.tiempo).match(/^\d+$/) ? t.env.tiempo+' min' : t.env.tiempo)):'';
+      msg.className='cpmsg ok';
+      msg.textContent='Envío a '+cpActual+': '+(t.env.gratis?'GRATIS por llevar 2 pastas 🍝':money(t.env.costo)+(t.env.descuento?' (incluye '+money(t.env.descuento)+' de apoyo por tu pasta 🍝)':''))+tiempo;
+    }else if(t.env.estado==='sin_cobertura'){
+      msg.className='cpmsg';
+      msg.textContent='Tu C.P. está fuera de nuestra zona de entrega: el pedido mínimo es de 2 pastas y el envío se cotiza por WhatsApp con el botón de abajo.';
+    }else{
+      msg.className='cpmsg';
+      msg.textContent='Escribe tu código postal y te mostramos el envío y el total completo. Con 2 pastas o más, el envío en zona es gratis.';
+    }
+  }
+  const wa=document.getElementById('waBtn');
+  if(wa)wa.href=waHref(t);
+  const sb=document.getElementById('stickybar');
+  if(sb)sb.hidden=!t.ls.length;
+}
 function render(){
   const ls=lineas(),subtotal=Math.round(ls.reduce((s,l)=>s+l.p.precio*l.q,0)*100)/100;
   badge();
   if(!ls.length){
+    const sb=$('#stickybar');if(sb)sb.hidden=true;
     $('#app').innerHTML=`<div class="empty"><div class="big">B</div><p>Tu carrito está vacío.<br>Agrega algo rico del menú.</p><a class="btn" href="index.html">Ver el menú</a></div>`;
     return;
   }
@@ -101,17 +202,33 @@ function render(){
       <div class="stepper"><button type="button" data-menos="${esc(p.id)}" aria-label="Quitar uno">−</button><output>${q}</output><button type="button" data-mas="${esc(p.id)}" aria-label="Agregar uno">+</button></div></div>
       <div><div class="total-line">${money(p.precio*q)}</div><button class="rm" type="button" data-quitar="${esc(p.id)}">Quitar</button></div>
     </div>`}).join('')+
-    `<div class="resumen">
-      <div class="row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
-      <div class="row grand"><span>Total</span><span>${money(subtotal)}</span></div>
+    `<div class="cpbox">
+      <label>Código postal de entrega
+        <input id="cpInput" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Ej. 03100" value="${esc(cpActual)}">
+      </label>
+      <p class="cpmsg" id="cpMsg" aria-live="polite"></p>
+    </div>
+    <div class="resumen">
+      <div class="row"><span>Subtotal</span><span id="rSubtotal">${money(subtotal)}</span></div>
+      <div class="row" id="rPromoRow" hidden><span>Promo</span><span id="rPromo">−$0</span></div>
+      <div class="row"><span>Envío</span><span id="rEnvio">—</span></div>
+      <div class="row grand"><span>Total</span><span id="rTotal">${money(subtotal)}</span></div>
     </div>
     ${ls.some(l=>esLasagna(l.p))?'<div class="note">Tu pedido incluye lasagna: reserva con 3 días de anticipación y pago por adelantado.</div>':''}
-    <div class="note">El envío y las promociones se calculan al finalizar, según tu código postal. Con 2 pastas o más, el envío en zona es gratis.</div>
     <a class="btn" href="index.html#carrito">Finalizar compra</a>
+    <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    <p class="trust">Pago seguro con Clip · 3 MSI Santander hasta el 4 de enero · Entrega lun–sáb 10:00–22:00</p>
     <a class="btn ghost" href="index.html">Seguir comprando</a>`;
   document.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>cambiar(b.dataset.mas,1));
   document.querySelectorAll('[data-menos]').forEach(b=>b.onclick=()=>cambiar(b.dataset.menos,-1));
   document.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{const c=cart();delete c[b.dataset.quitar];store.set('bonta_carrito_v1',c);render()});
+  const cpIn=document.getElementById('cpInput');
+  if(cpIn)cpIn.addEventListener('input',()=>{
+    cpActual=cpIn.value.replace(/\D/g,'').slice(0,5);cpIn.value=cpActual;
+    const cli=store.get('bonta_cliente_v1')||{};cli.cp=cpActual;store.set('bonta_cliente_v1',cli);
+    refrescar();
+  });
+  refrescar();
 }
 function cambiar(id,delta){
   const c=cart(),q=(c[id]||0)+delta,p=byId[id];
@@ -121,7 +238,7 @@ function cambiar(id,delta){
   render();
 }
 fetch(WEB_APP_URL+'?action=data').then(r=>r.json()).then(d=>{
-  ((d&&d.productos)||[]).forEach(p=>byId[p.id]=p);render();
+  ((d&&d.productos)||[]).forEach(p=>byId[p.id]=p);zonas=(d&&d.zonas)||[];ajustes=(d&&d.ajustes)||{};combos=(d&&d.combos)||[];render();
 }).catch(()=>{$('#app').innerHTML='<p>Sin conexión. <a href="index.html">Volver al menú</a></p>'});
 </script>
 </body>
