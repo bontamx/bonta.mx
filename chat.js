@@ -15,7 +15,7 @@
 */
 (function () {
   'use strict';
-  var URL_API = (typeof WEB_APP_URL !== 'undefined' && WEB_APP_URL) ? WEB_APP_URL : 'https://script.google.com/macros/s/AKfycbzbEJe-kN-B_WdNdz2Wuz7QgJMkWUb5UB5jXNqWaMJtWHjaJTFxm5pmJknXlsMvB73z-w/exec';
+  var URL_API = (typeof WEB_APP_URL !== 'undefined' && WEB_APP_URL) ? WEB_APP_URL : 'https://script.google.com/macros/s/AKfycbxbltgbf6SQeGrobE2AINLfJ7KnGgRCaCxIZCpmK1j6839wwKrzwKIffjv1ogL4gqCt/exec';
   if (!URL_API || document.getElementById('bchat')) return;   // sin servidor: no se muestra
 
   var sesion = (function () {
